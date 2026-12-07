@@ -21,12 +21,11 @@ The virtual network consists of three VMs running on VMware Workstation Pro:
 
 Wazuh was installed on an Ubuntu virtual machine. After installation, I verified that the Wazuh dashboard was accessible through a web browser using the server's IP address.
 
-Wazuh agents collect and forward logs from endpoints to the Wazuh manager, where events are analyzed against detection rules. The Wazuh indexer stores and indexes security data, and can be searched in the Wazuh dashboard.
+Wazuh agents forward endpoint logs to the Wazuh manager, which analyzes events against detection rules. The Wazuh indexer stores security data for searching and analysis through the dashboard.
 
 ## 2 — Wazuh Agents and Sysmon
 
-Wazuh agents were installed on the Windows 11 and Ubuntu endpoints and registered with the Wazuh manager.
-During deployment, I ran into connectivity issues caused by an incorrect manager IP address. After reviewing the agent configuration file (ossec.conf), the IP address was corrected and confirmed that the agent was able to connect.
+Wazuh agents were installed on both endpoints and registered with the Wazuh manager. During deployment, an incorrect manager IP address prevented the agent from connecting. I corrected the IP address in the agent configuration file (ossec.conf) and verified the connection.
 
 <img width="1382" height="742" alt="02-wazuh-ossec" src="https://github.com/user-attachments/assets/f0cc30c7-0cd3-44da-a487-bff99c6367a0" />
 
@@ -35,7 +34,7 @@ Sysmon was installed on both Windows and Linux endpoints to collect more detaile
 
 The Wazuh agent ossec.conf file was updated to collect and forward the additional events to the Wazuh manager.
 
-Event collection unexpectedly stopped following a configuration change. The agent service status and in the stopped status, so I restarted the service and verified that events were being collected.
+Event collection unexpectedly stopped following a configuration change. I checked the agent service and found that it was not running. Restarting the service restored log collection.
 
 <img width="1203" height="313" alt="03-wazuh-agents" src="https://github.com/user-attachments/assets/0525240c-c56d-41ca-8577-85b01f379ace" />
 
@@ -55,7 +54,7 @@ I reviewed the alerts in Wazuh and checked the event IDs, affected systems, user
 Here are a few of the Event IDs that I investigated:
 - 4720: User account created
 - 4722: User account enabled
-- 4724: Attempt to reset and account password
+- 4724: Attempt to reset an account password
 - 4726: User account deleted
 - 4732: Member added to a security-enabled local group
 
@@ -86,21 +85,21 @@ The configuration was tested by modifying monitored files and confirmed that Waz
 
 **Custom Detection Rules**
 
-I used ChatGPT to help develop a custom Wazuh detection rule that matches Windows Event ID 4722 (user account enabled) and the built-in Guest account username. This account is disabled by default, and unexpected activation could indicate that a threat actor is attempting to establish or maintain unauthorized access to the system.
+I used ChatGPT to help develop a custom Wazuh rule that detects when the built-in Windows Guest account is enabled (Event ID 4722). The account is disabled by default, and unexpected activation may indicate an attempt to gain or maintain unauthorized access.
 
-The rule initially did not work because of an incorrect parent rule ID. After reviewing the rule logic, I identified and corrected the issue.
+The rule initially did not work because of an incorrect parent rule ID. I reviewed the rule logic and corrected the ID.
 
 <img width="1089" height="257" alt="08-wazuh-xml" src="https://github.com/user-attachments/assets/81dfb0d3-06b8-4a1b-9d7e-d9804a002582" />
 
-To validate the rule, the Guest account was enabled and confirmed that Wazuh generated an alert associated with the custom rule ID.
+To test the rule, I enabled the Guest account and verified that Wazuh triggered the custom alert.
 
 <img width="600" height="80" alt="09-wazuh-rule" src="https://github.com/user-attachments/assets/db113de0-cccc-4ad6-aeee-2ca7b17253b9" />
 
-To further validate the rule, I would test whether enabling other user accounts generates false positives.
+Additional testing should confirm that enabling other user accounts does not trigger the custom alert, generating a false positive.
 
 ## 6 — Active Response
 
-Wazuh Active Response was then configured to automatically block source IP addresses after repeated failed SSH login attempts. The custom rule detects multiple failures from the same IP address within a set period of time, and triggers the firewall-drop command once the threshold is reached.
+Wazuh Active Response was configured to automatically block IP addresses after repeated failed SSH login attempts. The custom rule triggers the firewall-drop command when failed login attempts from the same IP address reach the detection threshold.
 
 A low detection threshold was set to make testing easier in the lab. In a production environment, increasing the threshold to 5–10 failed login attempts and temporarily blocking the source IP address could help reduce disruptions to legitimate users.
 
@@ -115,27 +114,27 @@ A low detection threshold was set to make testing easier in the lab. In a produc
 - Location: Ubuntu endpoint
 
 <img width="1106" height="215" alt="10-wazuh-custom-rule" src="https://github.com/user-attachments/assets/c474127f-a415-440a-a4cd-1cc0a25bc39a" />
+_Customer Wazuh rule configured to detect repeated failed SSH login attempts from the same IP address._
 
 <img width="321" height="114" alt="11-wazuh-active-response" src="https://github.com/user-attachments/assets/d8df767f-b349-4cea-9443-1764554d1d22" />
+_Active Response configured to block the source IP address when the custom detection rule is triggered._
 
 
 ## 7 — Security Incident Investigation
 
 **Incident Summary**
-- Incident: Simulated SSH brute-force attempt (T1110)
+- Incident: Simulated SSH brute-force attempt
 - Detected: November 28, 2026, 13:24:54
 - Detection Source: Wazuh - rule 100101
 - Source IP: 192.168.23.131 (Windows 11)
 - Destination IP: 192.168.23.130 (Ubuntu Server)
 - MITRE ATT&CK: T1110 — Brute Force
 - Classification: True positive
-- Status: Contained
 
 **Investigation Findings**
 
-- Multiple failed SSH authentication attempts originated from the same IP address.
-- Repeated failed login attempts triggered a brute-force alert.
-- Successful authentication and potential account compromise were not investigated.
+- Repeated failed SSH login attempts from the same IP address triggered a brute-force alert.
+- Successful logins were not investigated, leaving potential account compromise unverified.
 
 <img width="775" height="285" alt="12-wazuh-brute-force" src="https://github.com/user-attachments/assets/145f8a23-a4c3-41fc-9723-b480f51d4a83" />
 
@@ -143,7 +142,7 @@ A low detection threshold was set to make testing easier in the lab. In a produc
 
 
 **Containment**
-Wazuh Active Response executed the firewall-drop command, blocking traffic from the source IP address and preventing further SSH login attempts from the same source.
+Wazuh Active Response blocked the source IP address using the firewall-drop command.
 
 **Recommendations**
 - Use SSH key-based authentication and disable password authentication where possible.
@@ -154,9 +153,9 @@ In a production environment, IP addresses could be added to an allowlist to mini
 
 ## Key Takeaways
 
-One of my biggest takeaways from this project was the importance of testing and validating security configurations. Receiving security events does not guarantee that alerts or automated responses will work as expected. Each step needs to be tested individually.
+One of my biggest takeaways was the importance of testing security configurations. Collecting logs does not guarantee that detection rules or automated responses will work as expected. Each component needs to be tested individually.
 
-It was also valuable to apply many of the technical concepts I've taught throughout my career, particularly networking and operating systems in the context of security monitoring and incident response.
+This project also gave me the opportunity to apply the networking and operating system concepts I've taught throughout my career to security monitoring and incident response.
 
 ## References
 I used the MyDFIR Wazuh SOC Lab Challenge as a guide to build this lab. The configurations, screenshots, testing, troubleshooting, and findings documented in this project reflect my own hands-on work.
