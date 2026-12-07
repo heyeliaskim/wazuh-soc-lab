@@ -125,22 +125,22 @@ A low detection threshold was set to make testing easier in the lab. In a produc
 - Incident: Simulated SSH brute-force attempt (T1110)
 - Detected: November 28, 2026, 13:24:54
 - Detection Source: Wazuh - rule 100101
-- Source IP: 192.168.23.131
+- Source IP: 192.168.23.131 (Windows 11)
 - Destination IP: 192.168.23.130 (Ubuntu Server)
+- MITRE ATT&CK: T1110 — Brute Force
 - Classification: True positive
-- Status: Contained - Source IP blocked
+- Status: Contained
 
-**Scenario**
-A brute-force attempt was simulated to test the Active Response configuration. This was achieved by making multiple unsuccessful SSH login attempts from the Windows VM to the Ubuntu endpoint.
+**Investigation Findings**
+
+- Multiple failed SSH authentication attempts originated from the same IP address.
+- Repeated failed login attempts triggered a brute-force alert.
+- Successful authentication and potential account compromise were not investigated.
 
 <img width="775" height="285" alt="12-wazuh-brute-force" src="https://github.com/user-attachments/assets/145f8a23-a4c3-41fc-9723-b480f51d4a83" />
 
-**Detection/Investigation**
-The Wazuh agent collected the SSH authentication logs and forwarded them to the Wazuh manager. An alert was generated when the conditions of the custom detection rule were met.
-
 <img width="1209" height="507" alt="13-wazuh-firewall-drop" src="https://github.com/user-attachments/assets/cc48e598-c0de-4149-b280-ad10b8a114bc" />
 
-Multiple failed login attempts from the same source IP address within a short period of time indicated a possible brute-force attack. However, failed login attempts alone do not confirm that an account was compromised. Further investigation is needed to identify any successful logins or unauthorized activity.
 
 **Containment**
 Wazuh Active Response executed the firewall-drop command, blocking traffic from the source IP address and preventing further SSH login attempts from the same source.
@@ -148,7 +148,7 @@ Wazuh Active Response executed the firewall-drop command, blocking traffic from 
 **Recommendations**
 - Use SSH key-based authentication and disable password authentication where possible.
 - Restrict SSH access to authorized systems.
-- Adjust detection thresholds and blocking durations to minimize disruptions to legitimate users.
+- Adjust alert thresholds and IP block durations to avoid disrupting legitimate users.
 
 In a production environment, IP addresses could be added to an allowlist to minimize service disruptions. However, activity from these addresses should still be monitored, as a trusted IP address does not necessarily mean a trusted user or device.
 
