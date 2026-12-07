@@ -2,9 +2,11 @@
 
 ## Project Overview
 
-This project was built to demonstrate a virtual Security Operations Center (SOC) using Wazuh to monitor security events, detect suspicious activity, and automate incident response across Windows and Ubuntu endpoints.
+This project focuses on implementing and testing centralized security monitoring across Windows and Linux endpoints using Wazuh.
 
-The lab focuses on centralized log collection, security event analysis, custom dashboards, file integrity monitoring, and detection rule development.
+The environment was configured to collect and analyze security events, monitor file integrity, and detect suspicious activity through custom detection rules. Simulated security incidents were used to validate detection capabilities, investigate security events, and test automated containment.
+
+The project also explores how detection thresholds and automated response policies can be configured to address security threats while minimizing disruptions to legitimate users.
 
 ## Lab Architecture
 The virtual network consists of three VMs running on VMware Workstation Pro:
