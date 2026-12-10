@@ -54,8 +54,7 @@ To validate security event collection, I generated events associated with accoun
 
 <img width="685" height="419" alt="04-wazuh-generated" src="https://github.com/user-attachments/assets/b08dfb99-ff05-4a5a-8879-9782b11a8781" />
 
-
-I reviewed event IDs, timestamps, source IP addresses, affected systems, and user accounts to determine what occurred and which systems and accounts were involved.
+I reviewed event IDs, timestamps, source IP addresses where available, and affected systems and accounts to determine what occurred.
 
 <img width="1192" height="1255" alt="05-wazuh-events" src="https://github.com/user-attachments/assets/f5fd66b3-04c6-4b46-91cb-423a2b3b44e6" />
 
@@ -108,8 +107,7 @@ Additional testing is needed to confirm that enabling other user accounts does n
 
 ## 6 — Active Response
 
-To limit repeated unauthorized SSH authentication attempts, Wazuh Active Response was configured to automatically block source IP addresses associated with brute-force activity.
-Automating this response allows suspicious IP addresses to be blocked without waiting for manual intervention.
+Wazuh Active Response was configured to automatically block source IP addresses associated with SSH brute-force activity without requiring manual intervention.
 
 A low detection threshold was used to validate the response in a controlled environment. In production, detection thresholds and block durations should reflect normal authentication activity, security requirements, and the potential impact on legitimate users.
 
@@ -172,7 +170,7 @@ Testing demonstrated that successful log collection does not guarantee effective
 
 In production, detection thresholds, log retention, and automated response policies should be adjusted based on normal system activity and the potential impact on business operations.
 
-The monitoring environment established in this project will also be used to secure the Active Directory infrastructure implemented in subsequent projects.
+The monitoring environment established in this project will also be used to monitor domain activity and detect security threats within the Active Directory infrastructure.
 
 ## References
 The MyDFIR Wazuh SOC Lab Challenge was used as a reference for the initial environment deployment. The configurations, screenshots, testing, troubleshooting, and findings documented in this project reflect my own hands-on work.
