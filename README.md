@@ -141,7 +141,7 @@ Active Response configured to block the source IP address when the custom detect
 - Detected: November 28, 2026, 13:24:54
 - Detection Source: Wazuh - rule 100101
 - Source IP: 192.168.23.131 (Windows 11)
-- Destination IP: 192.168.23.130 (Ubuntu Server)
+- Destination IP: 192.168.23.130 (Ubuntu Endpoint)
 - MITRE ATT&CK: T1110 — Brute Force
 - Classification: True positive
 - Status: Source IP blocked; investigation limited to detection and containment
@@ -157,6 +157,7 @@ Active Response configured to block the source IP address when the custom detect
 
 
 **Containment**
+
 Wazuh Active Response blocked the source IP address using the firewall-drop command.
 
 **Recommendations**
