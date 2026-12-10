@@ -2,13 +2,11 @@
 Security Monitoring, Threat Detection, Incident Response
 ## Project Overview
 
-Woof Technologies, a simulated organization, requires centralized visibility into endpoint activity to identify security threats and support incident investigations.
+Woof Technologies, a simulated organization, requires a centralized approach to monitoring endpoint activity and investigating security threats.
 
-This project establishes a centralized security monitoring environment using Wazuh to collect and analyze security events across Windows and Linux endpoints.
+Using Wazuh, I configured centralized security event collection across Windows and Linux endpoints, implemented file integrity monitoring, and developed custom detection rules and automated responses.
 
-File integrity monitoring, custom detection rules, and automated response policies were implemented to detect suspicious activity and respond to potential threats. Simulated security incidents were used to validate detection capabilities and evaluate the effectiveness of automated containment.
-
-The project also addresses how detection thresholds and response policies can be configured to minimize disruptions to legitimate users.
+Simulated security incidents were used to test detection and containment capabilities and evaluate how response policies could affect legitimate users.
 
 ## Lab Architecture
 The security monitoring environment consists of three virtual machines running on VMware Workstation Pro:
@@ -57,7 +55,7 @@ To validate security event collection, I generated events associated with accoun
 <img width="685" height="419" alt="04-wazuh-generated" src="https://github.com/user-attachments/assets/b08dfb99-ff05-4a5a-8879-9782b11a8781" />
 
 
-I reviewed the event IDs, timestamps, source IP addresses where available, affected systems, and user accounts to establish the sequence of activity and identify the accounts and endpoints involved.
+I reviewed event IDs, timestamps, source IP addresses, affected systems, and user accounts to determine what occurred and which systems and accounts were involved.
 
 <img width="1192" height="1255" alt="05-wazuh-events" src="https://github.com/user-attachments/assets/f5fd66b3-04c6-4b46-91cb-423a2b3b44e6" />
 
@@ -93,8 +91,6 @@ I modified monitored files and verified that Wazuh detected the changes and gene
 
 <img width="1218" height="775" alt="07-wazuh-fim" src="https://github.com/user-attachments/assets/8f8080b6-9d91-41f3-95da-395a07825745" />
 
-File integrity monitoring helps identify unexpected changes to sensitive files and system configurations that may require further investigation.
-
 
 **Custom Detection Rules**
 
@@ -113,7 +109,7 @@ Additional testing is needed to confirm that enabling other user accounts does n
 ## 6 — Active Response
 
 To limit repeated unauthorized SSH authentication attempts, Wazuh Active Response was configured to automatically block source IP addresses associated with brute-force activity.
-Automated containment can reduce the time between detecting suspicious activity and taking action to limit further attempts.
+Automating this response allows suspicious IP addresses to be blocked without waiting for manual intervention.
 
 A low detection threshold was used to validate the response in a controlled environment. In production, detection thresholds and block durations should reflect normal authentication activity, security requirements, and the potential impact on legitimate users.
 
@@ -170,15 +166,13 @@ In production, IP addresses could be added to an allowlist where justified by op
 
 ## Project Outcomes and Production Considerations
 
-The Wazuh environment establishes centralized security monitoring for Windows and Linux endpoints within Woof Technologies.
+Wazuh provides Woof Technologies with a central platform for monitoring Windows and Linux endpoints, investigating security events, and responding to suspicious activity.
 
-Security event collection, file integrity monitoring, custom detection rules, and automated response capabilities provide a foundation for identifying suspicious activity and responding to potential threats.
+Testing demonstrated that successful log collection does not guarantee effective threat detection or containment. Event collection, detection rules, and automated responses must be tested individually to identify configuration issues and monitoring gaps.
 
-Testing demonstrated that successful log collection does not guarantee effective detection or containment. Event collection, detection rules, and automated responses must be validated individually to identify configuration issues and monitoring gaps.
+In production, detection thresholds, log retention, and automated response policies should be adjusted based on normal system activity and the potential impact on business operations.
 
-In production, detection thresholds, log retention, and automated response policies would need to be adjusted based on security requirements, normal system activity, and operational impact.
-
-This environment provides the foundation for centralized security monitoring of the Active Directory infrastructure implemented in subsequent projects.
+The monitoring environment established in this project will also be used to secure the Active Directory infrastructure implemented in subsequent projects.
 
 ## References
 The MyDFIR Wazuh SOC Lab Challenge was used as a reference for the initial environment deployment. The configurations, screenshots, testing, troubleshooting, and findings documented in this project reflect my own hands-on work.
